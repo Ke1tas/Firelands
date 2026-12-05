@@ -1,10 +1,9 @@
 ﻿using System;
 using Microsoft.EntityFrameworkCore.Migrations;
-using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace VetClinic.Infrastructure.PostgreSql.Migrations;
+namespace VetClinic.Infrastructure.SqlServer.Migrations;
 
 /// <inheritdoc />
 public partial class InitialCreate : Migration
@@ -16,10 +15,10 @@ public partial class InitialCreate : Migration
             name: "Breeds",
             columns: table => new
             {
-                Id = table.Column<int>(type: "integer", nullable: false)
-                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                Name = table.Column<string>(type: "text", nullable: false),
-                Species = table.Column<int>(type: "integer", nullable: false)
+                Id = table.Column<int>(type: "int", nullable: false)
+                    .Annotation("SqlServer:Identity", "1, 1"),
+                Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                Species = table.Column<int>(type: "int", nullable: false)
             },
             constraints: table =>
             {
@@ -30,11 +29,11 @@ public partial class InitialCreate : Migration
             name: "Owners",
             columns: table => new
             {
-                Id = table.Column<int>(type: "integer", nullable: false)
-                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                FullName = table.Column<string>(type: "text", nullable: false),
-                Phone = table.Column<string>(type: "text", nullable: false),
-                Address = table.Column<string>(type: "text", nullable: true)
+                Id = table.Column<int>(type: "int", nullable: false)
+                    .Annotation("SqlServer:Identity", "1, 1"),
+                FullName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                Phone = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                Address = table.Column<string>(type: "nvarchar(max)", nullable: true)
             },
             constraints: table =>
             {
@@ -45,10 +44,10 @@ public partial class InitialCreate : Migration
             name: "Specializations",
             columns: table => new
             {
-                Id = table.Column<int>(type: "integer", nullable: false)
-                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                Name = table.Column<string>(type: "text", nullable: false),
-                TargetSpecies = table.Column<int>(type: "integer", nullable: false)
+                Id = table.Column<int>(type: "int", nullable: false)
+                    .Annotation("SqlServer:Identity", "1, 1"),
+                Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                TargetSpecies = table.Column<int>(type: "int", nullable: false)
             },
             constraints: table =>
             {
@@ -59,14 +58,14 @@ public partial class InitialCreate : Migration
             name: "Pets",
             columns: table => new
             {
-                Id = table.Column<int>(type: "integer", nullable: false)
-                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                Name = table.Column<string>(type: "text", nullable: false),
-                Species = table.Column<int>(type: "integer", nullable: false),
-                BreedId = table.Column<int>(type: "integer", nullable: false),
+                Id = table.Column<int>(type: "int", nullable: false)
+                    .Annotation("SqlServer:Identity", "1, 1"),
+                Name = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                Species = table.Column<int>(type: "int", nullable: false),
+                BreedId = table.Column<int>(type: "int", nullable: false),
                 BirthDate = table.Column<DateOnly>(type: "date", nullable: false),
-                WeightKg = table.Column<decimal>(type: "numeric", nullable: false),
-                OwnerId = table.Column<int>(type: "integer", nullable: false)
+                WeightKg = table.Column<decimal>(type: "decimal(28,24)", precision: 28, scale: 24, nullable: false),
+                OwnerId = table.Column<int>(type: "int", nullable: false)
             },
             constraints: table =>
             {
@@ -89,13 +88,13 @@ public partial class InitialCreate : Migration
             name: "Veterinarians",
             columns: table => new
             {
-                Id = table.Column<int>(type: "integer", nullable: false)
-                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                PassportNumber = table.Column<string>(type: "text", nullable: false),
-                FullName = table.Column<string>(type: "text", nullable: false),
-                BirthYear = table.Column<int>(type: "integer", nullable: false),
-                SpecializationId = table.Column<int>(type: "integer", nullable: false),
-                ExperienceYears = table.Column<int>(type: "integer", nullable: false)
+                Id = table.Column<int>(type: "int", nullable: false)
+                    .Annotation("SqlServer:Identity", "1, 1"),
+                PassportNumber = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                FullName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                BirthYear = table.Column<int>(type: "int", nullable: false),
+                SpecializationId = table.Column<int>(type: "int", nullable: false),
+                ExperienceYears = table.Column<int>(type: "int", nullable: false)
             },
             constraints: table =>
             {
@@ -112,13 +111,13 @@ public partial class InitialCreate : Migration
             name: "Appointments",
             columns: table => new
             {
-                Id = table.Column<int>(type: "integer", nullable: false)
-                    .Annotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.IdentityByDefaultColumn),
-                DateTime = table.Column<DateTime>(type: "timestamp without time zone", nullable: false),
-                RoomNumber = table.Column<int>(type: "integer", nullable: false),
-                IsFollowUp = table.Column<bool>(type: "boolean", nullable: false),
-                PetId = table.Column<int>(type: "integer", nullable: false),
-                VeterinarianId = table.Column<int>(type: "integer", nullable: false)
+                Id = table.Column<int>(type: "int", nullable: false)
+                    .Annotation("SqlServer:Identity", "1, 1"),
+                DateTime = table.Column<DateTime>(type: "datetime2", nullable: false),
+                RoomNumber = table.Column<int>(type: "int", nullable: false),
+                IsFollowUp = table.Column<bool>(type: "bit", nullable: false),
+                PetId = table.Column<int>(type: "int", nullable: false),
+                VeterinarianId = table.Column<int>(type: "int", nullable: false)
             },
             constraints: table =>
             {

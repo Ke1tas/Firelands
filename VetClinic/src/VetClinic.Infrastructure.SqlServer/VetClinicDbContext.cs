@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using VetClinic.Domain.Entities;
 
-namespace VetClinic.Infrastructure.PostgreSql;
+namespace VetClinic.Infrastructure.SqlServer;
 
 public sealed class VetClinicDbContext(DbContextOptions<VetClinicDbContext> options) : DbContext(options)
 {
@@ -16,6 +16,8 @@ public sealed class VetClinicDbContext(DbContextOptions<VetClinicDbContext> opti
     {
         modelBuilder.Entity<Pet>(entity =>
         {
+            entity.Property(p => p.WeightKg).HasPrecision(28, 24);
+
             entity.HasOne(p => p.Breed)
                 .WithMany()
                 .HasForeignKey(p => p.BreedId)
@@ -35,12 +37,6 @@ public sealed class VetClinicDbContext(DbContextOptions<VetClinicDbContext> opti
 
         modelBuilder.Entity<Appointment>(entity =>
         {
-            entity.Property(a => a.DateTime)
-                .HasColumnType("timestamp without time zone")
-                .HasConversion(
-                    value => DateTime.SpecifyKind(value, DateTimeKind.Unspecified),
-                    value => value);
-
             entity.HasOne(a => a.Pet)
                 .WithMany(p => p.Appointments)
                 .HasForeignKey(a => a.PetId)

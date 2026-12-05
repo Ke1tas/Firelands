@@ -13,7 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\VetClinic.Application\VetClinic.Application.csproj" />
-    <ProjectReference Include="..\VetClinic.Infrastructure.PostgreSql\VetClinic.Infrastructure.PostgreSql.csproj" />
+    <ProjectReference Include="..\VetClinic.Infrastructure.SqlServer\VetClinic.Infrastructure.SqlServer.csproj" />
   </ItemGroup>
 
 </Project>

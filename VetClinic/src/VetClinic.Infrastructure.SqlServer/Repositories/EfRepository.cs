@@ -1,13 +1,15 @@
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using VetClinic.Domain.Exceptions;
 using VetClinic.Domain.Interfaces;
 
-namespace VetClinic.Infrastructure.PostgreSql.Repositories;
+namespace VetClinic.Infrastructure.SqlServer.Repositories;
 
 public sealed class EfRepository<T>(VetClinicDbContext context, IQueryable<T> query) : IRepository<T>
     where T : class, IEntity
 {
+    private const int ConstraintViolation = 547;
+
     public async Task<IEnumerable<T>> GetAllAsync() =>
         await query.OrderBy(entity => entity.Id).ToListAsync();
 
@@ -32,7 +34,7 @@ public sealed class EfRepository<T>(VetClinicDbContext context, IQueryable<T> qu
         {
             return await context.Set<T>().Where(entity => entity.Id == id).ExecuteDeleteAsync() > 0;
         }
-        catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.ForeignKeyViolation)
+        catch (SqlException ex) when (ex.Number == ConstraintViolation)
         {
             throw new EntityInUseException(ex);
         }

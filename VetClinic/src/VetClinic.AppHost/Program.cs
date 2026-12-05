@@ -1,8 +1,8 @@
 var builder = DistributedApplication.CreateBuilder(args);
 
-var database = builder.AddPostgres("postgres")
-    .WithDataVolume()
-    .AddDatabase("vetclinic");
+var sqlServer = builder.AddSqlServer("sqlserver")
+    .WithDataVolume();
+var database = sqlServer.AddDatabase("vetclinic");
 
 builder.AddProject<Projects.VetClinic_WebApi>("webapi", launchProfileName: "http")
     .WithReference(database)

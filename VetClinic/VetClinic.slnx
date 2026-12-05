@@ -4,7 +4,7 @@
     <Project Path="src/VetClinic.AppHost/VetClinic.AppHost.csproj" />
     <Project Path="src/VetClinic.Domain/VetClinic.Domain.csproj" />
     <Project Path="src/VetClinic.Infrastructure.InMemory/VetClinic.Infrastructure.InMemory.csproj" />
-    <Project Path="src/VetClinic.Infrastructure.PostgreSql/VetClinic.Infrastructure.PostgreSql.csproj" />
+    <Project Path="src/VetClinic.Infrastructure.SqlServer/VetClinic.Infrastructure.SqlServer.csproj" />
     <Project Path="src/VetClinic.WebApi/VetClinic.WebApi.csproj" />
   </Folder>
   <Folder Name="/tests/">

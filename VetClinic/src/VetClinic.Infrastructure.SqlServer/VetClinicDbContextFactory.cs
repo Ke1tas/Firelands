@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
-namespace VetClinic.Infrastructure.PostgreSql;
+namespace VetClinic.Infrastructure.SqlServer;
 
 public sealed class VetClinicDbContextFactory : IDesignTimeDbContextFactory<VetClinicDbContext>
 {
@@ -9,7 +9,7 @@ public sealed class VetClinicDbContextFactory : IDesignTimeDbContextFactory<VetC
     {
         var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__vetclinic");
         var options = new DbContextOptionsBuilder<VetClinicDbContext>()
-            .UseNpgsql(connectionString)
+            .UseSqlServer(connectionString)
             .Options;
 
         return new VetClinicDbContext(options);

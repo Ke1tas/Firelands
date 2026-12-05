@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace VetClinic.Infrastructure.PostgreSql.Migrations;
+namespace VetClinic.Infrastructure.SqlServer.Migrations;
 
 /// <inheritdoc />
 public partial class SeedClinicData : Migration

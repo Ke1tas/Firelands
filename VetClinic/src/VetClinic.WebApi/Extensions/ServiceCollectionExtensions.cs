@@ -2,8 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using VetClinic.Application.Services;
 using VetClinic.Domain.Entities;
 using VetClinic.Domain.Interfaces;
-using VetClinic.Infrastructure.PostgreSql;
-using VetClinic.Infrastructure.PostgreSql.Repositories;
+using VetClinic.Infrastructure.SqlServer;
+using VetClinic.Infrastructure.SqlServer.Repositories;
 
 namespace VetClinic.WebApi.Extensions;
 
@@ -13,9 +13,9 @@ namespace VetClinic.WebApi.Extensions;
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// Регистрация контекста и репозиториев PostgreSQL
+    /// Регистрация контекста и репозиториев SQL Server
     /// </summary>
-    public static IServiceCollection AddPostgreSqlRepositories(
+    public static IServiceCollection AddSqlServerRepositories(
         this IServiceCollection services,
         IConfiguration configuration)
     {
@@ -23,7 +23,7 @@ public static class ServiceCollectionExtensions
             ?? throw new InvalidOperationException(
                 "Строка подключения 'vetclinic' не задана. Запустите VetClinic.AppHost.");
 
-        services.AddDbContext<VetClinicDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddDbContext<VetClinicDbContext>(options => options.UseSqlServer(connectionString));
 
         services.AddEfRepository<Breed>(db => db.Breeds);
         services.AddEfRepository<Specialization>(db => db.Specializations);

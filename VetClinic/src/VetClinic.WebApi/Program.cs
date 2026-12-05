@@ -1,10 +1,10 @@
 using Microsoft.EntityFrameworkCore;
-using VetClinic.Infrastructure.PostgreSql;
+using VetClinic.Infrastructure.SqlServer;
 using VetClinic.WebApi.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddPostgreSqlRepositories(builder.Configuration);
+builder.Services.AddSqlServerRepositories(builder.Configuration);
 builder.Services.AddApplicationServices();
 
 builder.Services.AddControllers();
