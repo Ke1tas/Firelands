@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+using VetClinic.Domain.Entities;
 using VetClinic.Domain.Enums;
 
 namespace VetClinic.Application.Dto;
@@ -15,6 +17,7 @@ public class PetDto
     /// <summary>
     /// Кличка питомца
     /// </summary>
+    [StringLength(Pet.MaxNameLength)]
     public required string Name { get; set; }
 
     /// <summary>
@@ -30,6 +33,7 @@ public class PetDto
     /// <summary>
     /// Название породы
     /// </summary>
+    [StringLength(Breed.MaxNameLength)]
     public string? BreedName { get; set; }
 
     /// <summary>
@@ -50,5 +54,6 @@ public class PetDto
     /// <summary>
     /// ФИО владельца
     /// </summary>
+    [StringLength(Owner.MaxFullNameLength)]
     public string? OwnerName { get; set; }
 }

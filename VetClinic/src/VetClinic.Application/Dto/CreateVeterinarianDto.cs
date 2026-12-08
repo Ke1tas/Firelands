@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using VetClinic.Domain.Entities;
 
 namespace VetClinic.Application.Dto;
 
@@ -11,14 +12,14 @@ public class CreateVeterinarianDto
     /// Номер паспорта врача
     /// </summary>
     [Required]
-    [StringLength(20, MinimumLength = 6)]
+    [StringLength(Veterinarian.MaxPassportNumberLength, MinimumLength = 6)]
     public required string PassportNumber { get; set; }
 
     /// <summary>
     /// ФИО врача
     /// </summary>
     [Required]
-    [StringLength(150, MinimumLength = 2)]
+    [StringLength(Veterinarian.MaxFullNameLength, MinimumLength = 2)]
     public required string FullName { get; set; }
 
     /// <summary>

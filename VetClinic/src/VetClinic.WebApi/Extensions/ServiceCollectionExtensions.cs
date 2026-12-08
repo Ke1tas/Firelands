@@ -13,18 +13,10 @@ namespace VetClinic.WebApi.Extensions;
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// Регистрация контекста и репозиториев SQL Server
+    /// Регистрация репозиториев SQL Server
     /// </summary>
-    public static IServiceCollection AddSqlServerRepositories(
-        this IServiceCollection services,
-        IConfiguration configuration)
+    public static IServiceCollection AddSqlServerRepositories(this IServiceCollection services)
     {
-        var connectionString = configuration.GetConnectionString("vetclinic")
-            ?? throw new InvalidOperationException(
-                "Строка подключения 'vetclinic' не задана. Запустите VetClinic.AppHost.");
-
-        services.AddDbContext<VetClinicDbContext>(options => options.UseSqlServer(connectionString));
-
         services.AddEfRepository<Breed>(db => db.Breeds);
         services.AddEfRepository<Specialization>(db => db.Specializations);
         services.AddEfRepository<Owner>(db => db.Owners.Include(owner => owner.Pets));

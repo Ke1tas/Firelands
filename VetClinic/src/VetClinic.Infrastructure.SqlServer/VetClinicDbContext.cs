@@ -14,8 +14,22 @@ public sealed class VetClinicDbContext(DbContextOptions<VetClinicDbContext> opti
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Breed>()
+            .Property(b => b.Name).HasMaxLength(Breed.MaxNameLength);
+
+        modelBuilder.Entity<Specialization>()
+            .Property(s => s.Name).HasMaxLength(Specialization.MaxNameLength);
+
+        modelBuilder.Entity<Owner>(entity =>
+        {
+            entity.Property(o => o.FullName).HasMaxLength(Owner.MaxFullNameLength);
+            entity.Property(o => o.Phone).HasMaxLength(Owner.MaxPhoneLength);
+            entity.Property(o => o.Address).HasMaxLength(Owner.MaxAddressLength);
+        });
+
         modelBuilder.Entity<Pet>(entity =>
         {
+            entity.Property(p => p.Name).HasMaxLength(Pet.MaxNameLength);
             entity.Property(p => p.WeightKg).HasPrecision(28, 24);
 
             entity.HasOne(p => p.Breed)
@@ -29,11 +43,17 @@ public sealed class VetClinicDbContext(DbContextOptions<VetClinicDbContext> opti
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
-        modelBuilder.Entity<Veterinarian>()
-            .HasOne(v => v.Specialization)
-            .WithMany()
-            .HasForeignKey(v => v.SpecializationId)
-            .OnDelete(DeleteBehavior.Restrict);
+        modelBuilder.Entity<Veterinarian>(entity =>
+        {
+            entity.Property(v => v.PassportNumber).HasMaxLength(Veterinarian.MaxPassportNumberLength);
+            entity.Property(v => v.FullName).HasMaxLength(Veterinarian.MaxFullNameLength);
+            entity.HasIndex(v => v.PassportNumber).IsUnique();
+
+            entity.HasOne(v => v.Specialization)
+                .WithMany()
+                .HasForeignKey(v => v.SpecializationId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
 
         modelBuilder.Entity<Appointment>(entity =>
         {

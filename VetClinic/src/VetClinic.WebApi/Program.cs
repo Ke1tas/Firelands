@@ -4,7 +4,9 @@ using VetClinic.WebApi.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddSqlServerRepositories(builder.Configuration);
+builder.AddSqlServerDbContext<VetClinicDbContext>("vetclinic");
+builder.Services.AddHealthChecks();
+builder.Services.AddSqlServerRepositories();
 builder.Services.AddApplicationServices();
 
 builder.Services.AddControllers();
@@ -27,6 +29,7 @@ if (app.Environment.IsDevelopment())
 
 app.MapGet("/", () => Results.Redirect("/swagger"));
 app.UseAuthorization();
+app.MapHealthChecks("/health");
 app.MapControllers();
 
 await app.RunAsync();

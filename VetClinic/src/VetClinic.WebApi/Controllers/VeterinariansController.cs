@@ -91,6 +91,7 @@ public class VeterinariansController(
     [HttpPost]
     [ProducesResponseType(typeof(VeterinarianDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<ActionResult<VeterinarianDto>> Create([FromBody] CreateVeterinarianDto dto)
     {
@@ -116,6 +117,10 @@ public class VeterinariansController(
 
             return CreatedAtAction(nameof(GetById), new { id = vet.Id }, vet.ToDto());
         }
+        catch (DuplicateEntityException)
+        {
+            return Conflict("Врач с таким номером паспорта уже существует");
+        }
         catch (Exception ex)
         {
             logger.LogError(ex, "Ошибка при добавлении врача");
@@ -130,6 +135,7 @@ public class VeterinariansController(
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Update(int id, [FromBody] CreateVeterinarianDto dto)
     {
@@ -157,6 +163,10 @@ public class VeterinariansController(
             await repository.UpdateAsync(vet);
 
             return NoContent();
+        }
+        catch (DuplicateEntityException)
+        {
+            return Conflict("Врач с таким номером паспорта уже существует");
         }
         catch (Exception ex)
         {

@@ -8,6 +8,8 @@ namespace VetClinic.Domain.Entities;
 /// </summary>
 public class Pet : IEntity
 {
+    public const int MaxNameLength = 100;
+
     /// <summary>
     /// Уникальный идентификатор питомца
     /// </summary>

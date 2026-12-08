@@ -8,6 +8,8 @@ namespace VetClinic.Domain.Entities;
 /// </summary>
 public class Breed : IEntity
 {
+    public const int MaxNameLength = 100;
+
     /// <summary>
     /// Уникальный идентификатор породы
     /// </summary>

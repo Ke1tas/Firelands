@@ -9,6 +9,8 @@ public sealed class EfRepository<T>(VetClinicDbContext context, IQueryable<T> qu
     where T : class, IEntity
 {
     private const int ConstraintViolation = 547;
+    private const int UniqueIndexViolation = 2601;
+    private const int UniqueConstraintViolation = 2627;
 
     public async Task<IEnumerable<T>> GetAllAsync() =>
         await query.OrderBy(entity => entity.Id).ToListAsync();
@@ -16,16 +18,16 @@ public sealed class EfRepository<T>(VetClinicDbContext context, IQueryable<T> qu
     public Task<T?> GetByIdAsync(int id) =>
         query.FirstOrDefaultAsync(entity => entity.Id == id);
 
-    public async Task AddAsync(T entity)
+    public Task AddAsync(T entity)
     {
         context.Set<T>().Add(entity);
-        await context.SaveChangesAsync();
+        return SaveChangesAsync();
     }
 
     public Task UpdateAsync(T entity)
     {
         context.Entry(entity).State = EntityState.Modified;
-        return context.SaveChangesAsync();
+        return SaveChangesAsync();
     }
 
     public async Task<bool> DeleteAsync(int id)
@@ -37,6 +39,19 @@ public sealed class EfRepository<T>(VetClinicDbContext context, IQueryable<T> qu
         catch (SqlException ex) when (ex.Number == ConstraintViolation)
         {
             throw new EntityInUseException(ex);
+        }
+    }
+
+    private async Task SaveChangesAsync()
+    {
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is SqlException
+            { Number: UniqueIndexViolation or UniqueConstraintViolation })
+        {
+            throw new DuplicateEntityException(ex);
         }
     }
 }

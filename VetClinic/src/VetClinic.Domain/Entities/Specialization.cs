@@ -8,6 +8,8 @@ namespace VetClinic.Domain.Entities;
 /// </summary>
 public class Specialization : IEntity
 {
+    public const int MaxNameLength = 150;
+
     /// <summary>
     /// Уникальный идентификатор специализации
     /// </summary>

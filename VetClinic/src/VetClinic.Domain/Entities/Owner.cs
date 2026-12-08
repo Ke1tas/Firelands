@@ -7,6 +7,10 @@ namespace VetClinic.Domain.Entities;
 /// </summary>
 public class Owner : IEntity
 {
+    public const int MaxFullNameLength = 150;
+    public const int MaxPhoneLength = 32;
+    public const int MaxAddressLength = 250;
+
     /// <summary>
     /// Уникальный идентификатор владельца
     /// </summary>

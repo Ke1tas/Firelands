@@ -1,3 +1,6 @@
+using System.ComponentModel.DataAnnotations;
+using VetClinic.Domain.Entities;
+
 namespace VetClinic.Application.Dto;
 
 /// <summary>
@@ -33,6 +36,7 @@ public class AppointmentDto
     /// <summary>
     /// Кличка питомца
     /// </summary>
+    [StringLength(Pet.MaxNameLength)]
     public string? PetName { get; set; }
 
     /// <summary>
@@ -43,5 +47,6 @@ public class AppointmentDto
     /// <summary>
     /// ФИО врача
     /// </summary>
+    [StringLength(Veterinarian.MaxFullNameLength)]
     public string? VeterinarianName { get; set; }
 }

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using VetClinic.Domain.Entities;
 using VetClinic.Domain.Enums;
 
 namespace VetClinic.Application.Dto;
@@ -12,7 +13,7 @@ public class CreateSpecializationDto
     /// Название специализации
     /// </summary>
     [Required]
-    [StringLength(150, MinimumLength = 1)]
+    [StringLength(Specialization.MaxNameLength, MinimumLength = 1)]
     public required string Name { get; set; }
 
     /// <summary>

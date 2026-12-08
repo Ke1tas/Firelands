@@ -1,3 +1,6 @@
+using System.ComponentModel.DataAnnotations;
+using VetClinic.Domain.Entities;
+
 namespace VetClinic.Application.Dto;
 
 /// <summary>
@@ -13,11 +16,13 @@ public class VeterinarianDto
     /// <summary>
     /// Номер паспорта врача
     /// </summary>
+    [StringLength(Veterinarian.MaxPassportNumberLength)]
     public required string PassportNumber { get; set; }
 
     /// <summary>
     /// ФИО врача
     /// </summary>
+    [StringLength(Veterinarian.MaxFullNameLength)]
     public required string FullName { get; set; }
 
     /// <summary>
@@ -38,5 +43,6 @@ public class VeterinarianDto
     /// <summary>
     /// Название специализации
     /// </summary>
+    [StringLength(Specialization.MaxNameLength)]
     public string? SpecializationName { get; set; }
 }

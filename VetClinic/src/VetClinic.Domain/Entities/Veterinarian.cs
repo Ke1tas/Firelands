@@ -7,6 +7,9 @@ namespace VetClinic.Domain.Entities;
 /// </summary>
 public class Veterinarian : IEntity
 {
+    public const int MaxPassportNumberLength = 20;
+    public const int MaxFullNameLength = 150;
+
     /// <summary>
     /// Уникальный идентификатор врача
     /// </summary>
