@@ -33,6 +33,9 @@ namespace VetClinic.Infrastructure.SqlServer.Migrations
                     b.Property<DateTime>("DateTime")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid?>("ImportId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<bool>("IsFollowUp")
                         .HasColumnType("bit");
 
@@ -46,6 +49,10 @@ namespace VetClinic.Infrastructure.SqlServer.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ImportId")
+                        .IsUnique()
+                        .HasFilter("[ImportId] IS NOT NULL");
 
                     b.HasIndex("PetId");
 

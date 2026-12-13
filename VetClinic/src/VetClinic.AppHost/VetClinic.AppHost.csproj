@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.SqlServer" Version="13.6.5" />
+    <ProjectReference Include="..\VetClinic.Generator\VetClinic.Generator.csproj" />
     <ProjectReference Include="..\VetClinic.WebApi\VetClinic.WebApi.csproj" />
   </ItemGroup>
 

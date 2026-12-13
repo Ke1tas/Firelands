@@ -13,6 +13,11 @@ public class Appointment : IEntity
     public int Id { get; set; }
 
     /// <summary>
+    /// Идентификатор записи, полученной по gRPC
+    /// </summary>
+    public Guid? ImportId { get; set; }
+
+    /// <summary>
     /// Дата и время проведения приема
     /// </summary>
     public DateTime DateTime { get; set; }

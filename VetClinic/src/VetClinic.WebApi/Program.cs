@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using VetClinic.Infrastructure.SqlServer;
 using VetClinic.WebApi.Extensions;
+using VetClinic.WebApi.Grpc;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +11,7 @@ builder.Services.AddSqlServerRepositories();
 builder.Services.AddApplicationServices();
 
 builder.Services.AddControllers();
+builder.Services.AddGrpc();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -30,6 +32,7 @@ if (app.Environment.IsDevelopment())
 app.MapGet("/", () => Results.Redirect("/swagger"));
 app.UseAuthorization();
 app.MapHealthChecks("/health");
+app.MapGrpcService<AppointmentImportService>();
 app.MapControllers();
 
 await app.RunAsync();

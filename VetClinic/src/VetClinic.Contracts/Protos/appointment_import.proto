@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package vetclinic.appointments.v1;
+
+option csharp_namespace = "VetClinic.Contracts";
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/timestamp.proto";
+
+service AppointmentImport {
+  rpc GetReferences (google.protobuf.Empty) returns (AppointmentReferences);
+  rpc Import (stream AppointmentContract) returns (ImportResult);
+}
+
+message AppointmentReferences {
+  repeated int32 pet_ids = 1;
+  repeated int32 veterinarian_ids = 2;
+}
+
+message AppointmentContract {
+  string source_id = 1;
+  google.protobuf.Timestamp starts_at = 2;
+  int32 room_number = 3;
+  bool is_follow_up = 4;
+  int32 pet_id = 5;
+  int32 veterinarian_id = 6;
+}
+
+message ImportResult {
+  int32 inserted_count = 1;
+  int32 duplicate_count = 2;
+}
