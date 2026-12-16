@@ -8,10 +8,6 @@ namespace VetClinic.Infrastructure.SqlServer.Repositories;
 public sealed class EfRepository<T>(VetClinicDbContext context, IQueryable<T> query) : IRepository<T>
     where T : class, IEntity
 {
-    private const int ConstraintViolation = 547;
-    private const int UniqueIndexViolation = 2601;
-    private const int UniqueConstraintViolation = 2627;
-
     public async Task<IEnumerable<T>> GetAllAsync() =>
         await query.OrderBy(entity => entity.Id).ToListAsync();
 
@@ -36,7 +32,7 @@ public sealed class EfRepository<T>(VetClinicDbContext context, IQueryable<T> qu
         {
             return await context.Set<T>().Where(entity => entity.Id == id).ExecuteDeleteAsync() > 0;
         }
-        catch (SqlException ex) when (ex.Number == ConstraintViolation)
+        catch (SqlException ex) when (ex.Number == SqlServerErrorNumbers.ConstraintViolation)
         {
             throw new EntityInUseException(ex);
         }
@@ -49,7 +45,7 @@ public sealed class EfRepository<T>(VetClinicDbContext context, IQueryable<T> qu
             await context.SaveChangesAsync();
         }
         catch (DbUpdateException ex) when (ex.InnerException is SqlException
-            { Number: UniqueIndexViolation or UniqueConstraintViolation })
+            { Number: SqlServerErrorNumbers.UniqueIndexViolation or SqlServerErrorNumbers.UniqueConstraintViolation })
         {
             throw new DuplicateEntityException(ex);
         }

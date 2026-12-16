@@ -1,25 +1,21 @@
 using System.ComponentModel.DataAnnotations;
+using System.Runtime.CompilerServices;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
-using Microsoft.Data.SqlClient;
-using Microsoft.EntityFrameworkCore;
 using VetClinic.Application.Dto;
+using VetClinic.Application.Exceptions;
+using VetClinic.Application.Services;
 using VetClinic.Contracts;
-using VetClinic.Domain.Entities;
-using VetClinic.Infrastructure.SqlServer;
+using VetClinic.Domain.Exceptions;
 
 namespace VetClinic.WebApi.Grpc;
 
 /// <summary>
-/// Сервис gRPC для приёма сгенерированных записей и сохранения их в SQL Server
+/// Адаптер gRPC для импорта записей на приём
 /// </summary>
-/// <param name="db">Контекст базы данных ветеринарной клиники</param>
-public sealed class AppointmentImportService(VetClinicDbContext db) : AppointmentImport.AppointmentImportBase
+/// <param name="service">Сервис импорта записей на приём</param>
+public sealed class AppointmentImportService(IAppointmentImportService service) : AppointmentImport.AppointmentImportBase
 {
-    private const int ForeignKeyViolation = 547;
-    private const int UniqueIndexViolation = 2601;
-    private const int UniqueConstraintViolation = 2627;
-
     /// <summary>
     /// Возвращает идентификаторы питомцев и ветеринаров для генерации приёмов
     /// </summary>
@@ -28,14 +24,15 @@ public sealed class AppointmentImportService(VetClinicDbContext db) : Appointmen
     /// <returns>Списки идентификаторов питомцев и ветеринаров</returns>
     public override async Task<AppointmentReferences> GetReferences(Empty request, ServerCallContext context)
     {
+        var (petIds, veterinarianIds) = await service.GetReferencesAsync(context.CancellationToken);
         var references = new AppointmentReferences();
-        references.PetIds.AddRange(await db.Pets.Select(pet => pet.Id).ToListAsync(context.CancellationToken));
-        references.VeterinarianIds.AddRange(await db.Veterinarians.Select(vet => vet.Id).ToListAsync(context.CancellationToken));
+        references.PetIds.AddRange(petIds);
+        references.VeterinarianIds.AddRange(veterinarianIds);
         return references;
     }
 
     /// <summary>
-    /// Читает пакет из клиентского потока и сохраняет новые приёмы после проверки всего пакета
+    /// Передаёт клиентский поток сервису импорта и возвращает результат
     /// </summary>
     /// <param name="requestStream">Поток записей на приём</param>
     /// <param name="context">Контекст вызова gRPC</param>
@@ -43,94 +40,62 @@ public sealed class AppointmentImportService(VetClinicDbContext db) : Appointmen
     public override async Task<ImportResult> Import(
         IAsyncStreamReader<AppointmentContract> requestStream, ServerCallContext context)
     {
-        var appointments = new Dictionary<Guid, Appointment>();
-        var received = 0;
-
-        await foreach (var contract in requestStream.ReadAllAsync(context.CancellationToken))
-        {
-            if (++received > AppointmentImportLimits.MaxBatchSize)
-            {
-                throw new RpcException(new Status(StatusCode.ResourceExhausted, "Превышен размер пакета"));
-            }
-
-            var (importId, appointment) = MapAppointment(contract);
-            appointments.TryAdd(importId, appointment);
-        }
-
-        var importIds = appointments.Keys.ToArray();
-        var savedIds = await db.Appointments
-            .Where(a => a.ImportId.HasValue && importIds.Contains(a.ImportId.Value))
-            .Select(a => a.ImportId!.Value)
-            .ToListAsync(context.CancellationToken);
-
-        foreach (var id in savedIds)
-        {
-            appointments.Remove(id);
-        }
-
-        db.Appointments.AddRange(appointments.Values);
-
         try
         {
-            await db.SaveChangesAsync(context.CancellationToken);
+            var (insertedCount, duplicateCount) = await service.ImportAsync(
+                ReadAppointments(requestStream), context.CancellationToken);
+
+            return new ImportResult
+            {
+                InsertedCount = insertedCount,
+                DuplicateCount = duplicateCount
+            };
         }
-        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: ForeignKeyViolation })
+        catch (AppointmentImportLimitExceededException ex)
         {
-            throw new RpcException(new Status(StatusCode.FailedPrecondition, "Питомец или ветеринар из пакета не найден"));
+            throw new RpcException(new Status(StatusCode.ResourceExhausted, ex.Message));
         }
-        catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: UniqueIndexViolation or UniqueConstraintViolation })
+        catch (ValidationException ex)
+        {
+            throw new RpcException(new Status(StatusCode.InvalidArgument, ex.Message));
+        }
+        catch (AppointmentReferencesNotFoundException ex)
+        {
+            throw new RpcException(new Status(StatusCode.FailedPrecondition, ex.Message));
+        }
+        catch (DuplicateEntityException)
         {
             throw new RpcException(new Status(StatusCode.Aborted, "Пакет пересёкся с параллельным импортом. Повторите отправку"));
         }
-
-        return new ImportResult
-        {
-            InsertedCount = appointments.Count,
-            DuplicateCount = received - appointments.Count
-        };
     }
 
-    private static (Guid ImportId, Appointment Appointment) MapAppointment(AppointmentContract contract)
+    private static async IAsyncEnumerable<AppointmentImportDto> ReadAppointments(
+        IAsyncStreamReader<AppointmentContract> requestStream,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
-        if (!Guid.TryParseExact(contract.SourceId, "D", out var importId) || importId == Guid.Empty)
+        await foreach (var contract in requestStream.ReadAllAsync(cancellationToken))
         {
-            throw new RpcException(new Status(StatusCode.InvalidArgument, "Для записи требуется непустой идентификатор UUID"));
-        }
+            DateTime? startsAt = null;
+            var hasInvalidDateTime = false;
+            try
+            {
+                startsAt = contract.StartsAt?.ToDateTime();
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or ArgumentOutOfRangeException)
+            {
+                hasInvalidDateTime = true;
+            }
 
-        DateTime? startsAt;
-        try
-        {
-            startsAt = contract.StartsAt?.ToDateTime();
+            yield return new AppointmentImportDto
+            {
+                SourceId = contract.SourceId,
+                DateTime = startsAt,
+                HasInvalidDateTime = hasInvalidDateTime,
+                RoomNumber = contract.RoomNumber,
+                IsFollowUp = contract.IsFollowUp,
+                PetId = contract.PetId,
+                VeterinarianId = contract.VeterinarianId
+            };
         }
-        catch (Exception ex) when (ex is InvalidOperationException or ArgumentOutOfRangeException)
-        {
-            throw new RpcException(new Status(StatusCode.InvalidArgument, "Некорректная дата приёма"));
-        }
-
-        var dto = new CreateAppointmentDto
-        {
-            DateTime = startsAt,
-            RoomNumber = contract.RoomNumber,
-            IsFollowUp = contract.IsFollowUp,
-            PetId = contract.PetId,
-            VeterinarianId = contract.VeterinarianId
-        };
-
-        var validationErrors = new List<ValidationResult>();
-        if (!Validator.TryValidateObject(dto, new ValidationContext(dto), validationErrors, validateAllProperties: true))
-        {
-            throw new RpcException(new Status(StatusCode.InvalidArgument,
-                string.Join(", ", validationErrors.Select(error => error.ErrorMessage))));
-        }
-
-        return (importId, new Appointment
-        {
-            ImportId = importId,
-            DateTime = dto.DateTime!.Value,
-            RoomNumber = dto.RoomNumber,
-            IsFollowUp = dto.IsFollowUp,
-            PetId = dto.PetId,
-            VeterinarianId = dto.VeterinarianId
-        });
     }
 }
