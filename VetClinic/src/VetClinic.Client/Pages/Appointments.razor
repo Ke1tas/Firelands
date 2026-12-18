@@ -1,0 +1,199 @@
+@page "/"
+@inject VetClinicApi Api
+
+<PageTitle>Приёмы · Ветклиника</PageTitle>
+
+<header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <h1 class="h2 mb-0">Расписание приёмов</h1>
+    <button type="button" class="btn btn-primary" @onclick="StartCreate" disabled="@(loading || busy)">
+        <span aria-hidden="true">+</span> Новый приём
+    </button>
+</header>
+
+@if (loadError is not null)
+{
+    <p class="alert alert-danger" role="alert">@loadError</p>
+}
+@if (notice is not null)
+{
+    <p class="alert alert-success" role="status">@notice</p>
+}
+
+<div class="row row-cols-1 row-cols-sm-3 g-3 mb-4" role="group" aria-label="Сводка расписания">
+    <div class="col">
+        <dl class="bg-body-tertiary border rounded p-3 h-100 mb-0">
+            <dt class="small text-body-secondary">Всего приёмов</dt>
+            <dd class="fs-4 fw-semibold mb-0">@appointments.Length</dd>
+        </dl>
+    </div>
+    <div class="col">
+        <dl class="bg-body-tertiary border rounded p-3 h-100 mb-0">
+            <dt class="small text-body-secondary">Повторные</dt>
+            <dd class="fs-4 fw-semibold mb-0">@appointments.Count(a => a.IsFollowUp)</dd>
+        </dl>
+    </div>
+    <div class="col">
+        <dl class="bg-body-tertiary border rounded p-3 h-100 mb-0">
+            <dt class="small text-body-secondary">Кабинеты с приёмами</dt>
+            <dd class="fs-4 fw-semibold mb-0">@appointments.Select(a => a.RoomNumber).Distinct().Count()</dd>
+        </dl>
+    </div>
+</div>
+
+@if (editor is not null)
+{
+    var draft = editor;
+    <section class="card p-3 p-md-4 mb-4" aria-labelledby="editor-heading">
+        <h2 id="editor-heading" class="h4 mb-3">@(editingId is null ? "Новый приём" : "Редактирование приёма")</h2>
+        <EditForm Model="draft" OnValidSubmit="SaveAsync">
+            <DataAnnotationsValidator />
+            @if (actionError is not null)
+            {
+                <p class="alert alert-danger" role="alert">@actionError</p>
+            }
+            <fieldset disabled="@busy">
+                <div class="row row-cols-1 row-cols-md-2 g-3 mb-3">
+                    <div class="col">
+                        <label for="pet" class="form-label">Питомец</label>
+                        <InputSelect @bind-Value="draft.PetId" id="pet" class="form-select">
+                            <option value="0">Выберите питомца</option>
+                            @foreach (var pet in pets)
+                            {
+                                <option value="@pet.Id">@pet.Name · @pet.OwnerName</option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="() => draft.PetId" />
+                    </div>
+                    <div class="col">
+                        <label for="veterinarian" class="form-label">Ветеринар</label>
+                        <InputSelect @bind-Value="draft.VeterinarianId" id="veterinarian" class="form-select">
+                            <option value="0">Выберите ветеринара</option>
+                            @foreach (var vet in veterinarians)
+                            {
+                                <option value="@vet.Id">@vet.FullName</option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="() => draft.VeterinarianId" />
+                    </div>
+                    <div class="col">
+                        <label for="start-time" class="form-label">Дата и время</label>
+                        <InputDate @bind-Value="draft.DateTime" Type="InputDateType.DateTimeLocal"
+                                   id="start-time" class="form-control" />
+                        <ValidationMessage For="() => draft.DateTime" />
+                    </div>
+                    <div class="col">
+                        <label for="room-number" class="form-label">Кабинет</label>
+                        <InputNumber @bind-Value="draft.RoomNumber" id="room-number" class="form-control" />
+                        <ValidationMessage For="() => draft.RoomNumber" />
+                    </div>
+                </div>
+                <div class="form-check mb-3">
+                    <InputCheckbox @bind-Value="draft.IsFollowUp" id="follow-up" class="form-check-input" />
+                    <label for="follow-up" class="form-check-label">Повторный приём</label>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-primary" type="submit">@(busy ? "Сохраняем…" : "Сохранить")</button>
+                    <button class="btn btn-outline-secondary" type="button" @onclick="CancelAction">Отмена</button>
+                </div>
+            </fieldset>
+        </EditForm>
+    </section>
+}
+
+@if (pendingDelete is not null)
+{
+    <section class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-3"
+             aria-labelledby="delete-heading">
+        <div class="flex-grow-1">
+            <h2 id="delete-heading" class="h5">Удалить приём?</h2>
+            <p class="mb-0">@pendingDelete.PetName · @pendingDelete.DateTime.ToString("dd.MM.yyyy HH:mm")</p>
+            @if (actionError is not null)
+            {
+                <p class="alert alert-danger mt-2 mb-0" role="alert">@actionError</p>
+            }
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-danger" disabled="@busy" @onclick="DeleteAsync">Удалить приём</button>
+            <button type="button" class="btn btn-outline-secondary" disabled="@busy" @onclick="CancelAction">Отмена</button>
+        </div>
+    </section>
+}
+
+<section class="card p-3" aria-labelledby="list-heading">
+    <div class="mb-3">
+        <h2 id="list-heading" class="h4 mb-3">Список приёмов</h2>
+        <div class="row g-2">
+            <div class="col-12 col-md">
+                <input id="appointment-search" class="form-control" type="search" aria-label="Поиск по расписанию"
+                       placeholder="Питомец, врач или кабинет" @bind="search" @bind:event="oninput" />
+            </div>
+            <div class="col col-md-auto">
+                <select class="form-select" aria-label="Тип приёма" @bind="visitType">
+                    <option value="">Все приёмы</option>
+                    <option value="first">Первичные</option>
+                    <option value="follow-up">Повторные</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="button" class="btn btn-outline-secondary" disabled="@(loading || busy)"
+                        @onclick="LoadAsync">Обновить</button>
+            </div>
+        </div>
+    </div>
+    @if (loading)
+    {
+        <p class="text-body-secondary mb-0" role="status">Загружаем расписание…</p>
+    }
+    else if (loadError is null || appointments.Length > 0)
+    {
+        var matches = VisibleAppointments.ToArray();
+        if (matches.Length == 0)
+        {
+            <p class="text-body-secondary mb-0">Приёмов по этим условиям нет.</p>
+        }
+        else
+        {
+            <div class="table-responsive" role="region" aria-label="Таблица приёмов" tabindex="0">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Дата и время</th>
+                            <th scope="col">Питомец</th>
+                            <th scope="col">Ветеринар</th>
+                            <th scope="col">Кабинет</th>
+                            <th scope="col">Тип приёма</th>
+                            <th scope="col">Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var appointment in matches)
+                        {
+                            <tr @key="appointment.Id">
+                                <td class="text-nowrap">
+                                    <span class="fw-semibold">@appointment.DateTime.ToString("dd.MM.yyyy")</span>
+                                    <span class="d-block small text-body-secondary">@appointment.DateTime.ToString("HH:mm")</span>
+                                </td>
+                                <td class="fw-semibold">@(appointment.PetName ?? $"Питомец #{appointment.PetId}")</td>
+                                <td>@(appointment.VeterinarianName ?? $"Ветеринар #{appointment.VeterinarianId}")</td>
+                                <td>@appointment.RoomNumber</td>
+                                <td>
+                                    <span class="badge @(appointment.IsFollowUp ? "text-bg-primary" : "text-bg-secondary")">
+                                        @(appointment.IsFollowUp ? "Повторный" : "Первичный")
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <button type="button" class="btn btn-sm btn-outline-primary" disabled="@busy"
+                                                @onclick="() => StartEdit(appointment)">Изменить</button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" disabled="@busy"
+                                                @onclick="() => ConfirmDelete(appointment)">Удалить</button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+</section>

@@ -13,6 +13,8 @@
 
   <ItemGroup>
     <PackageReference Include="Aspire.Hosting.SqlServer" Version="13.6.5" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <ProjectReference Include="..\VetClinic.Client.Host\VetClinic.Client.Host.csproj" />
     <ProjectReference Include="..\VetClinic.WebApi\VetClinic.WebApi.csproj" />
   </ItemGroup>
 

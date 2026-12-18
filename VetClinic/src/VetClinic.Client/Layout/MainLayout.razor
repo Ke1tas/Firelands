@@ -1,0 +1,15 @@
+@inherits LayoutComponentBase
+
+<a href="#main-content" class="visually-hidden-focusable d-inline-block p-2">К содержимому</a>
+<nav class="navbar bg-body-tertiary border-bottom" aria-label="Основная навигация">
+    <div class="container-xxl gap-2">
+        <a class="navbar-brand fw-semibold" href="/">Ветклиника</a>
+        <div class="nav nav-pills">
+            <NavLink href="/" Match="NavLinkMatch.All" class="nav-link">Приёмы</NavLink>
+            <NavLink href="/catalog" class="nav-link">Справочники</NavLink>
+        </div>
+    </div>
+</nav>
+<main id="main-content" class="container-xxl py-4" tabindex="-1">
+    @Body
+</main>

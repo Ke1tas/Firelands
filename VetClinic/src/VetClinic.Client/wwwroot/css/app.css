@@ -1,0 +1,10 @@
+.validation-message {
+    margin-top: .25rem;
+    color: var(--bs-form-invalid-color);
+    font-size: .875em;
+}
+
+.form-control.invalid,
+.form-select.invalid {
+    border-color: var(--bs-form-invalid-border-color);
+}
