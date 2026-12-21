@@ -29,6 +29,11 @@ public class AppointmentDto
     public bool IsFollowUp { get; set; }
 
     /// <summary>
+    /// Признак импорта записи через gRPC
+    /// </summary>
+    public bool IsImported { get; set; }
+
+    /// <summary>
     /// Идентификатор питомца
     /// </summary>
     public int PetId { get; set; }

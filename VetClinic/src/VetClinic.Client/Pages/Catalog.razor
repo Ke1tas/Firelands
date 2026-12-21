@@ -6,22 +6,22 @@
 
 <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <h1 class="h2 mb-0">Справочники</h1>
-    <button class="btn btn-outline-secondary" type="button" disabled="@loading" @onclick="LoadAsync">Обновить</button>
+    <button class="btn btn-outline-secondary" type="button" disabled="@_loading" @onclick="LoadAsync">Обновить</button>
 </header>
 
-@if (loading)
+@if (_loading)
 {
     <p class="text-body-secondary" role="status">Загружаем справочники…</p>
 }
-else if (error is not null)
+else if (_error is not null)
 {
-    <p class="alert alert-danger" role="alert">@error</p>
+    <p class="alert alert-danger" role="alert">@_error</p>
 }
 else
 {
     <section class="card p-3 mb-4" aria-labelledby="pet-heading">
-        <h2 id="pet-heading" class="h4 mb-3">Питомцы <span class="badge text-bg-secondary">@pets.Length</span></h2>
-        @if (pets.Length == 0)
+        <h2 id="pet-heading" class="h4 mb-3">Питомцы <span class="badge text-bg-secondary">@_pets.Length</span></h2>
+        @if (_pets.Length == 0)
         {
             <p class="text-body-secondary mb-0">В справочнике пока нет питомцев.</p>
         }
@@ -33,11 +33,11 @@ else
                         <tr><th scope="col">Кличка</th><th scope="col">Вид</th><th scope="col">Порода</th><th scope="col">Владелец</th></tr>
                     </thead>
                     <tbody>
-                        @foreach (var pet in pets.OrderBy(pet => pet.Name))
+                        @foreach (var pet in _pets.OrderBy(pet => pet.Name))
                         {
                             <tr @key="pet.Id">
                                 <td class="fw-semibold">@pet.Name</td>
-                                <td>@SpeciesName(pet.Species)</td>
+                                <td>@AnimalSpeciesNames.All.GetValueOrDefault(pet.Species, "—")</td>
                                 <td>@(pet.BreedName ?? "—")</td>
                                 <td>@(pet.OwnerName ?? "—")</td>
                             </tr>
@@ -49,8 +49,8 @@ else
     </section>
 
     <section class="card p-3" aria-labelledby="vet-heading">
-        <h2 id="vet-heading" class="h4 mb-3">Ветеринары <span class="badge text-bg-secondary">@veterinarians.Length</span></h2>
-        @if (veterinarians.Length == 0)
+        <h2 id="vet-heading" class="h4 mb-3">Ветеринары <span class="badge text-bg-secondary">@_veterinarians.Length</span></h2>
+        @if (_veterinarians.Length == 0)
         {
             <p class="text-body-secondary mb-0">В справочнике пока нет ветеринаров.</p>
         }
@@ -62,7 +62,7 @@ else
                         <tr><th scope="col">ФИО</th><th scope="col">Специализация</th><th scope="col">Стаж, лет</th></tr>
                     </thead>
                     <tbody>
-                        @foreach (var vet in veterinarians.OrderBy(vet => vet.FullName))
+                        @foreach (var vet in _veterinarians.OrderBy(vet => vet.FullName))
                         {
                             <tr @key="vet.Id">
                                 <td class="fw-semibold">@vet.FullName</td>
@@ -78,10 +78,10 @@ else
 }
 
 @code {
-    private PetSummary[] pets = [];
-    private VeterinarianSummary[] veterinarians = [];
-    private bool loading = true;
-    private string? error;
+    private PetSummary[] _pets = [];
+    private VeterinarianSummary[] _veterinarians = [];
+    private bool _loading = true;
+    private string? _error;
 
     /// <summary>
     /// Загружает справочники при открытии страницы
@@ -90,33 +90,23 @@ else
 
     private async Task LoadAsync()
     {
-        loading = true;
-        error = null;
+        _loading = true;
+        _error = null;
         try
         {
             var petsTask = Api.GetPetsAsync();
             var vetsTask = Api.GetVeterinariansAsync();
             await Task.WhenAll(petsTask, vetsTask);
-            pets = await petsTask;
-            veterinarians = await vetsTask;
+            _pets = await petsTask;
+            _veterinarians = await vetsTask;
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)
         {
-            error = "Не удалось загрузить справочники. Проверьте запуск Web API и нажмите «Обновить».";
+            _error = "Не удалось загрузить справочники. Проверьте запуск Web API и нажмите «Обновить».";
         }
         finally
         {
-            loading = false;
+            _loading = false;
         }
     }
-
-    private static string SpeciesName(int species) => species switch
-    {
-        1 => "Кошка",
-        2 => "Собака",
-        3 => "Птица",
-        4 => "Грызун",
-        5 => "Рептилия",
-        _ => "—"
-    };
 }

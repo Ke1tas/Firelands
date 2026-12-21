@@ -1,0 +1,57 @@
+@page "/imports"
+@inject VetClinicApi Api
+
+<PageTitle>Импорт gRPC · Ветклиника</PageTitle>
+
+<h1 class="h2 mb-4">Импорт gRPC</h1>
+
+@if (_error is not null)
+{
+    <p class="alert alert-warning" role="status">@_error</p>
+}
+
+<section class="card p-3" aria-labelledby="imports-heading">
+    <div class="d-flex flex-wrap justify-content-between align-items-baseline gap-2 mb-3">
+        <h2 id="imports-heading" class="h4 mb-0">Последние импортированные приёмы</h2>
+        @if (_lastUpdatedAt is DateTime lastUpdatedAt)
+        {
+            <span class="small text-body-secondary">Обновлено в @lastUpdatedAt.ToString("HH:mm:ss")</span>
+        }
+    </div>
+    @if (_loading)
+    {
+        <p class="text-body-secondary mb-0" role="status">Загружаем записи…</p>
+    }
+    else if (_imports.Length > 0)
+    {
+        <div class="table-responsive" role="region" aria-label="Импортированные приёмы" tabindex="0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Номер записи</th>
+                        <th scope="col">Дата и время приёма</th>
+                        <th scope="col">Питомец</th>
+                        <th scope="col">Ветеринар</th>
+                        <th scope="col">Кабинет</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var appointment in _imports)
+                    {
+                        <tr @key="appointment.Id">
+                            <td>@appointment.Id</td>
+                            <td class="text-nowrap">@appointment.DateTime.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@appointment.PetName</td>
+                            <td>@appointment.VeterinarianName</td>
+                            <td>@appointment.RoomNumber</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else if (_error is null)
+    {
+        <p class="text-body-secondary mb-0">Пока нет записей, сохранённых через gRPC.</p>
+    }
+</section>

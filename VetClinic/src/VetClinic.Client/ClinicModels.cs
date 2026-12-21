@@ -13,6 +13,7 @@ namespace VetClinic.Client;
 /// <param name="PetName">Кличка питомца</param>
 /// <param name="VeterinarianId">Идентификатор ветеринара</param>
 /// <param name="VeterinarianName">ФИО ветеринара</param>
+/// <param name="IsImported">Признак импорта записи через gRPC</param>
 public sealed record AppointmentRow(
     int Id,
     DateTime DateTime,
@@ -21,7 +22,8 @@ public sealed record AppointmentRow(
     int PetId,
     string? PetName,
     int VeterinarianId,
-    string? VeterinarianName);
+    string? VeterinarianName,
+    bool IsImported);
 
 /// <summary>
 /// Данные питомца для справочника и формы приёма
@@ -41,6 +43,38 @@ public sealed record PetSummary(int Id, string Name, int Species, string? BreedN
 /// <param name="SpecializationName">Название специализации</param>
 /// <param name="ExperienceYears">Стаж работы в годах</param>
 public sealed record VeterinarianSummary(int Id, string FullName, string? SpecializationName, int ExperienceYears);
+
+/// <summary>
+/// Данные породы для выбора в аналитическом запросе
+/// </summary>
+/// <param name="Id">Идентификатор породы</param>
+/// <param name="Name">Название породы</param>
+public sealed record BreedSummary(int Id, string Name);
+
+/// <summary>
+/// Данные владельца для отчёта о количестве питомцев
+/// </summary>
+/// <param name="FullName">ФИО владельца</param>
+/// <param name="PetsCount">Количество питомцев</param>
+public sealed record OwnerSummary(string FullName, int PetsCount);
+
+/// <summary>
+/// Названия видов животных для справочников и аналитики
+/// </summary>
+internal static class AnimalSpeciesNames
+{
+    /// <summary>
+    /// Названия видов животных по кодам из Web API
+    /// </summary>
+    public static IReadOnlyDictionary<int, string> All { get; } = new Dictionary<int, string>
+    {
+        [1] = "Кошка",
+        [2] = "Собака",
+        [3] = "Птица",
+        [4] = "Грызун",
+        [5] = "Рептилия"
+    };
+}
 
 /// <summary>
 /// Данные формы создания и редактирования приёма

@@ -96,6 +96,7 @@ public static class MappingExtensions
             DateTime = appointment.DateTime,
             RoomNumber = appointment.RoomNumber,
             IsFollowUp = appointment.IsFollowUp,
+            IsImported = appointment.ImportId.HasValue,
             PetId = appointment.PetId,
             PetName = appointment.Pet?.Name,
             VeterinarianId = appointment.VeterinarianId,

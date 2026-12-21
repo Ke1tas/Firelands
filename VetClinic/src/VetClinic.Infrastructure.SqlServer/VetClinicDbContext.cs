@@ -57,6 +57,8 @@ public sealed class VetClinicDbContext(DbContextOptions<VetClinicDbContext> opti
 
         modelBuilder.Entity<Appointment>(entity =>
         {
+            entity.HasIndex(a => a.ImportId).IsUnique();
+
             entity.HasOne(a => a.Pet)
                 .WithMany(p => p.Appointments)
                 .HasForeignKey(a => a.PetId)

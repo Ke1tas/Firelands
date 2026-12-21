@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using VetClinic.Application.Dto;
 using VetClinic.Application.Mapping;
+using VetClinic.Application.Services;
 using VetClinic.Domain.Entities;
 using VetClinic.Domain.Exceptions;
 using VetClinic.Domain.Interfaces;
@@ -37,6 +38,18 @@ public class AppointmentsController(
             logger.LogError(ex, "Ошибка при получении списка приемов");
             return StatusCode(StatusCodes.Status500InternalServerError, "Внутренняя ошибка сервера");
         }
+    }
+
+    /// <summary>
+    /// Получить последние приёмы, сохранённые через gRPC
+    /// </summary>
+    [HttpGet("imported")]
+    [ResponseCache(Location = ResponseCacheLocation.None, NoStore = true)]
+    [ProducesResponseType(typeof(AppointmentDto[]), StatusCodes.Status200OK)]
+    public async Task<ActionResult<AppointmentDto[]>> GetRecentImports(
+        [FromServices] IAppointmentImportService importService, CancellationToken cancellationToken)
+    {
+        return Ok(await importService.GetRecentImportsAsync(cancellationToken));
     }
 
     /// <summary>

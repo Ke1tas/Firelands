@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using VetClinic.Application.Services;
+using VetClinic.Contracts;
 using VetClinic.Domain.Entities;
 using VetClinic.Domain.Interfaces;
 using VetClinic.Infrastructure.SqlServer;
@@ -26,6 +27,7 @@ public static class ServiceCollectionExtensions
             .Include(appointment => appointment.Pet).ThenInclude(pet => pet!.Breed)
             .Include(appointment => appointment.Pet).ThenInclude(pet => pet!.Owner)
             .Include(appointment => appointment.Veterinarian));
+        services.AddScoped<IAppointmentImportRepository, AppointmentImportRepository>();
 
         return services;
     }
@@ -48,6 +50,8 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
         services.AddScoped<IVetClinicService, VetClinicService>();
+        services.AddScoped<IAppointmentImportService>(provider => new AppointmentImportService(
+            provider.GetRequiredService<IAppointmentImportRepository>(), AppointmentImportLimits.MaxBatchSize));
         return services;
     }
 }

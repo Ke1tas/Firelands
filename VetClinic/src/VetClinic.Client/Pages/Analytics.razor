@@ -1,0 +1,109 @@
+@page "/analytics"
+@inject VetClinicApi Api
+
+<PageTitle>Аналитика · Ветклиника</PageTitle>
+
+<h1 class="h2 mb-4">Аналитика</h1>
+
+@if (_lookupError is not null)
+{
+    <div class="alert alert-warning d-flex flex-wrap justify-content-between align-items-center gap-2" role="status">
+        <span>@_lookupError</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" disabled="@_loadingLookups"
+                @onclick="LoadLookupsAsync">Загрузить снова</button>
+    </div>
+}
+
+<form class="card p-3 p-md-4 mb-4" @onsubmit="RunReportAsync" @onsubmit:preventDefault>
+    <fieldset disabled="@_running">
+        <div class="row g-3">
+            <div class="col-12 col-md-6">
+                <label for="analytics-report" class="form-label">Запрос</label>
+                <select id="analytics-report" class="form-select" @bind="_report" @bind:after="ClearResult">
+                    <option value="@Report.VeterinariansBySpecies">Ветеринары по виду животного</option>
+                    <option value="@Report.PetsByDoctor">Питомцы, записанные к ветеринару</option>
+                    <option value="@Report.FollowUpsByBreed">Количество повторных приёмов по породе</option>
+                    <option value="@Report.OwnersWithMultiplePets">Владельцы нескольких питомцев</option>
+                    <option value="@Report.AppointmentsByRoom">Приёмы в кабинете за месяц</option>
+                </select>
+            </div>
+            @switch (_report)
+            {
+                case Report.VeterinariansBySpecies:
+                    <div class="col-12 col-md-6">
+                        <label for="analytics-species" class="form-label">Вид животного</label>
+                        <select id="analytics-species" class="form-select" @bind="_species" @bind:after="ClearResult">
+                            @foreach (var species in AnimalSpeciesNames.All)
+                            {
+                                <option value="@species.Key">@species.Value</option>
+                            }
+                        </select>
+                    </div>
+                    break;
+                case Report.PetsByDoctor:
+                    <div class="col-12 col-md-6">
+                        <label for="analytics-doctor" class="form-label">Ветеринар</label>
+                        <select id="analytics-doctor" class="form-select" @bind="_veterinarianId" @bind:after="ClearResult">
+                            <option value="0">Выберите ветеринара</option>
+                            @foreach (var veterinarian in _veterinarians)
+                            {
+                                <option value="@veterinarian.Id">@veterinarian.FullName</option>
+                            }
+                        </select>
+                    </div>
+                    break;
+                case Report.FollowUpsByBreed:
+                    <div class="col-12 col-md-6">
+                        <label for="analytics-breed" class="form-label">Порода</label>
+                        <select id="analytics-breed" class="form-select" @bind="_breedId" @bind:after="ClearResult">
+                            <option value="0">Выберите породу</option>
+                            @foreach (var breed in _breeds)
+                            {
+                                <option value="@breed.Id">@breed.Name</option>
+                            }
+                        </select>
+                    </div>
+                    break;
+                case Report.AppointmentsByRoom:
+                    <div class="col-12 col-sm-6 col-md-3">
+                        <label for="analytics-room" class="form-label">Кабинет</label>
+                        <input id="analytics-room" class="form-control" type="number" min="1" max="1000"
+                               required @bind="_roomNumber" @bind:after="ClearResult" />
+                    </div>
+                    <div class="col-12 col-sm-6 col-md-3">
+                        <label for="analytics-month" class="form-label">Месяц</label>
+                        <input id="analytics-month" class="form-control" type="month" required
+                               @bind="_month" @bind:format="yyyy-MM" @bind:after="ClearResult" />
+                    </div>
+                    break;
+            }
+        </div>
+        <button type="submit" class="btn btn-primary mt-3" disabled="@(!CanRunReport)">
+            @(_running ? "Выполняем запрос…" : "Выполнить")
+        </button>
+    </fieldset>
+</form>
+
+@if (_queryError is not null)
+{
+    <p class="alert alert-danger" role="alert">@_queryError</p>
+}
+else if (_rows is not null)
+{
+    <section class="card p-3" aria-labelledby="analytics-result">
+        <h2 id="analytics-result" class="h4 mb-3">Результат запроса</h2>
+        @if (_rows.Length == 0)
+        {
+            <p class="text-body-secondary mb-0">По выбранным условиям записей нет.</p>
+        }
+        else
+        {
+            <ul class="list-group list-group-flush">
+                @foreach (var row in _rows)
+                {
+                    <li class="list-group-item px-0">@row</li>
+                }
+            </ul>
+        }
+    </section>
+}
